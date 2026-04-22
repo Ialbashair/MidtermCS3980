@@ -85,7 +85,7 @@ function setupLoginForm() {
                 message.style.color = "green";
 
                 setTimeout(() => {
-                    window.location.href = "/";
+                    window.location.href = "/tracker";
                 }, 1000);
             } else {
                 message.textContent = data.detail || "Login failed.";

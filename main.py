@@ -1,4 +1,5 @@
 # ---------- Imports ----------
+import os
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, EmailStr
 from fastapi.staticfiles import StaticFiles
@@ -6,13 +7,17 @@ from fastapi.responses import FileResponse, RedirectResponse
 from typing import List, Optional
 from pymongo import MongoClient
 from bson import ObjectId
-from passlib.context import CryptContext
+import bcrypt
+from dotenv import load_dotenv
+
+# ---------- Load environment variables ----------
+load_dotenv()
 
 # ---------- Initialize app ----------
 app = FastAPI()
 
 # ---------- MongoDB setup ----------
-MONGO_URL = "mongodb+srv://VSCODEUSER:VS4321@calorietracker.tpxabyz.mongodb.net/?authMechanism=SCRAM-SHA-1"
+MONGO_URL = os.environ["mongo_url"]
 
 client = MongoClient(MONGO_URL)
 database = client["Nutri"]
@@ -22,13 +27,13 @@ entries_collection = database["Food_logs"]
 users_collection = database["User_Info"]
 
 # ---------- Password hashing ----------
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    pw = password.encode("utf-8")[:72]
+    return bcrypt.hashpw(pw, bcrypt.gensalt()).decode("utf-8")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    pw = plain_password.encode("utf-8")[:72]
+    return bcrypt.checkpw(pw, hashed_password.encode("utf-8"))
 
 # ---------- Pydantic models ----------
 class CalorieEntry(BaseModel):
